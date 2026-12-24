@@ -1,0 +1,14 @@
+{
+  "name": "@memories/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./date": "./src/date.ts",
+    "./site": "./src/site.tsx",
+    "./cloud": "./src/cloud.ts"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "@supabase/supabase-js": "^2.95.0"
+  }
+}

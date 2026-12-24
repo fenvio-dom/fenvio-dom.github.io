@@ -1,0 +1,25 @@
+{
+  "name": "fenvio-dom",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.7",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build && node scripts/verify.mjs",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "dev:album": "vite --open /album/",
+    "dev:dog-life": "vite --open /dog-life/"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "@electric-sql/pglite": "^0.3.14",
+    "@types/node": "^24.0.0"
+  }
+}

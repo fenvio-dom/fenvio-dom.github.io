@@ -1,0 +1,18 @@
+{
+  "name": "@memories/dog-life",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd ../.. && vite --open /dog-life/",
+    "build": "cd ../.. && vite build --mode dog-life"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@memories/shared": "workspace:*",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0"
+  }
+}

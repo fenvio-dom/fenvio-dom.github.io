@@ -1,0 +1,17 @@
+.DS_Store
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.png
+*.mov
+*.mp4
+photos/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+*.tsbuildinfo
+dist-*/
