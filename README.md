@@ -42,4 +42,12 @@ public、前端源码和 Git 仓库里的内容应当视为公开资料。这里
 
 ## GitHub Pages
 
-在仓库 Pages 设置中选择 GitHub Actions。连接云端时使用两个同名的 Actions 变量。工作流在 main 分支推送或手动触发后运行测试，只发布 dist。工作流不执行数据库迁移。未配置变量时只提供静态公开版和本机存档。发布前检查源文件和构建产物，自动脚本只覆盖常见的误放情况。
+默认分支 `dev` 保存源码。推送到 `dev` 或向它提交 PR 时，GitHub Actions 只做测试和构建检查。检查使用仓库的两个同名 Actions 变量。`main` 保留旧版本，不参与发布。
+
+正式发布时，在本地同步并提交 `dev`，确认已推送到 `origin/dev`。检查本机 `.env.local` 的两个 Supabase 公开配置和 `public/photos.json`。本地构建不会读取 GitHub Actions 变量，缺少两项配置时只有公开版和本机存档。
+
+```sh
+corepack pnpm run deploy
+```
+
+命令运行测试、构建和公开文件检查，将 `dist/` 内的文件和 `.nojekyll` 提交到独立的 `gh-pages` 分支。GitHub Pages 从 **Deploy from a branch → gh-pages → / (root)** 发布。无需合并源码或切换分支。发布不执行数据库迁移。请勿手动向发布分支添加文件，下次发布会用新构建的内容替换。
