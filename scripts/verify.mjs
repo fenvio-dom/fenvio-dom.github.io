@@ -1,7 +1,10 @@
-import { readFile, readdir, access } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { extname } from 'node:path'
 import assert from 'node:assert/strict'
-for (const page of ['index.html', 'album/index.html', 'dog-life/index.html']) await access('dist/' + page)
+// Every route is a copy of the single-page app, because GitHub Pages has no rewrites.
+const app = await readFile('dist/index.html', 'utf8')
+for (const page of ['album/index.html', 'dog-life/index.html', '404.html'])
+  assert.equal(await readFile('dist/' + page, 'utf8'), app, page + ' should be a copy of index.html')
 for (const name of await readdir('dist', { recursive: true, withFileTypes: true })) {
   if (name.isDirectory()) continue
   const file = name.parentPath + '/' + name.name

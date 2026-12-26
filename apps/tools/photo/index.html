@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="robots" content="noindex,nofollow">
+  <title>照片处理 · 本地工具</title>
+  <style>
+    body { font: 15px/1.6 system-ui; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #182f4e; }
+    label { display: block; margin: 12px 0; }
+    input[type=url] { width: 100%; padding: 8px; font: inherit; }
+    li { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+    li img { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; }
+    code { display: block; background: #f3f1e8; padding: 4px 8px; user-select: all; word-break: break-all; }
+    .error { color: #b3261e; }
+  </style>
+</head>
+<body>
+  <h1>照片处理</h1>
+  <p>只在本机运行，照片不会上传。每张照片会缩小到长边 1600 像素、重新编码并去掉拍摄地点等信息，然后以随机文件名下载。把下载的文件拖进 Cloudflare R2 存储桶，再把下方生成的代码贴到信件或 photos.json 里。</p>
+  <p>iPhone 的 HEIC 照片请用 Safari 打开本页。</p>
+  <label>图片地址前缀 <input id="base" type="url" value="https://img.xiao-hei.com"></label>
+  <label>选择照片 <input id="files" type="file" accept="image/*" multiple></label>
+  <ul id="list"></ul>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

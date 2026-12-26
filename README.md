@@ -1,18 +1,18 @@
 # 小狗，出门了
 
-这是一个 pnpm 工作区。两个 React + TypeScript 应用分别使用独立入口，统一构建到同一个 GitHub Pages 域名的根目录。小黑的庭院使用 Three.js，浏览相册无需加载游戏引擎。
+这是一个 pnpm 工作区，网站是一个 React + TypeScript 单页应用（`apps/site`），构建到 GitHub Pages 域名的根目录。首页和相册之间切换不会刷新页面。
 
-| 入口 | 游客可用 | 成员额外可用 |
-|---|---|---|
-| /dog-life/ | 散步、喂食、摸头、追球、休息，本机存档 | 两人共同照顾小黑，云端存档 |
-| /album/ | 七幅风景插画和公开照片 | 私密照片、每张云端图片的公开范围 |
-| 两边的信箱 | 欢迎信、公开信件 | 私人信件、每封云端信件的公开范围 |
+| 入口 | 内容 |
+|---|---|
+| / | 首页：随日期变化。平时显示“相遇第几天”，周年前 7 天倒数，周年当天换成纪念样式，并展示第一张照片 |
+| /album/ | 时光相册：按年份展示 R2 里的照片 |
+| 页头的信箱 | `content/letters/` 里的信件列表，点开一封看全文 |
 
-相遇时间从北京时间 2019 年 12 月 26 日起算。首页自动进入庭院，旧的 /#album 书签会转到 /album/。点击信箱可以读信；配置 Supabase 后，信箱下方也提供成员登录和退出入口。
+网站是纯静态的，没有登录，所有内容都公开。唯一的服务端部分是 `worker/photos.js`，它只负责列出照片文件名。相遇时间从北京时间 2019 年 12 月 26 日起算。旧的 /#album 书签会转到 /album/，原来庭院的 /dog-life/ 会转到首页。
 
 ## 本地运行
 
-使用 Node.js 24 和 pnpm 10。没有 Supabase 设置也可以玩游戏和看公开相册。
+使用 Node.js 24 和 pnpm 10。
 
 ```sh
 corepack pnpm install --frozen-lockfile --ignore-scripts
@@ -22,32 +22,80 @@ corepack pnpm build
 corepack pnpm preview
 ```
 
-单独开发可用 `corepack pnpm dev:album` 或 `corepack pnpm dev:dog-life`。单独编译可用 `corepack pnpm --filter @memories/album build` 或 `corepack pnpm --filter @memories/dog-life build`，分别输出到 dist-album 和 dist-dog-life。两个入口都使用站点根路径，正式发布使用统一构建的 dist。
+GitHub Pages 不支持地址改写，所以构建时会把 index.html 复制成 album/index.html、dog-life/index.html 和 404.html，`scripts/verify.mjs` 会检查这几份是否一致。
 
 ## 公开资料与私人资料
 
-public、前端源码和 Git 仓库里的内容应当视为公开资料。这里不保存私人照片、信件、真实行程图注或存储凭证。public/photos.json 仅适合可永久公开的 HTTPS 直链。可以把 baseUrl 留空，在 years 的年份数组中填链接，也可以填写公共 CDN 目录，默认查找 2020.webp 到 2026.webp。
+public、content、前端源码和 Git 仓库里的内容都是公开资料，不要放私人信息或任何凭证。进入 Git 历史的文件无法彻底删除，所以照片不放仓库，统一放在 Cloudflare R2 存储桶，通过 https://img.xiao-hei.com 访问。在 R2 后台删除文件后网站上就看不到了，但别人已保存的副本无法追回。
 
-需要以后切换可见范围的内容放在 Supabase 的 entries 表。新记录默认 members，只允许两个成员账号查看。公开会同时开放该条的标题、日期、正文和关联图片。登录后在相册大图或信箱中点「公开给所有人」，确认后生效。点「改为仅我们」可关闭后续公开读取。已经下载的副本、截图或已发出的有效签名链接无法追回。本站不主动创建签名链接。插画和固定欢迎信是静态公开内容。
+## 首页的三种状态
 
-## 连接一个新的 Supabase 项目
+按北京时间判断：12 月 26 日当天是周年样式，前 7 天是倒数，其余日子是日常样式。开发时可以在地址后加 `?date=2026-12-26` 预览某一天，正式构建会忽略这个参数。图床只接受来自 xiao-hei.com 和 localhost:5173 的请求，所以本地预览要用默认的 5173 端口，否则照片加载不出来。
 
-1. 在单独的项目中应用 [权限迁移](supabase/migrations/202612240001_access.sql)。它创建 entries、household、puppy、私有 memories 存储桶和对应权限。已有项目需先核对其他存储规则，避免宽松策略叠加。
-2. 在 Auth 中关闭公开注册和匿名登录，管理员创建两个邮箱密码账号。用管理后台把两人的用户 UUID 分别写入 household 的 seat 1 和 2。不要把真实邮箱或 UUID 提交到仓库。
-3. 将 .env.example 复制为本机 .env.local，填入 VITE_SUPABASE_URL（形如 https://项目编号.supabase.co，末尾无斜线）和 VITE_SUPABASE_PUBLISHABLE_KEY（以 sb_publishable_ 开头）。重启开发服务。严禁把管理员密钥或数据库密码作为前端配置。
-4. 后台添加 entries 记录。kind 为 letter 时 object_path 留空。kind 为 photo 时填写私有 memories 桶内已经授权使用的对象路径，不含桶名。字段 title、taken_on、body 分别是标题、日期和文字。网站不提供本地照片上传功能。
-5. 用无痕窗口核对匿名访问，再用两个成员分别测试。新建内容和其他设备修改的可见范围可通过刷新查看。测试使用 PGlite 模拟身份和文件表，不会连接真实云端。
+周年当天展示的照片是 R2 里的 `Photos/home.jpg`，在 R2 后台上传同名文件即可替换。照片下面不加说明文字。没有这个文件或加载失败时不显示照片，首页改为显示信件。
 
-游客使用本机存档。成员共用一条云端记录，完成互动后提交动作，由数据库更新并通过 Realtime 分发，活动时每 15 秒再同步一次。网络不可用时可继续玩，未确认的动作不会自动重放，恢复后以云端为准。游客存档不会合并到双人存档。
+信件的日期如果在未来，到那天才会出现在信箱和首页，可以提前写好周年那天的信。但网站是公开的静态网站，所有信件都打包在前端代码里，懂技术的人能提前看到内容。
+
+## 照片
+
+在 Cloudflare R2 的 `xiaohei` 存储桶里按下面的名字上传，刷新页面就能看到，不用改代码：
+
+| 文件 | 显示在哪里 |
+|---|---|
+| `Photos/home.jpg` | 首页（周年当天） |
+| `Photos/trip/2020/annual.jpg` | 2020 年的年度照片，相册里的大图 |
+| `Photos/trip/2020/西湖.jpg` | 2020 年的其他照片，列在大图下面的“2020 年的照片”里 |
+
+- 支持 jpg、jpeg、png、webp、gif、avif，不支持 HEIC。
+- 年度照片的相纸上只写年份，如“二零二零年”。其他照片写年份和文件名，如“二零二零年 西湖”；相机和聊天软件自动起的名字（如 `IMG_1234`、纯数字、随机字符）什么文字都不写。
+- 同一年的照片按文件名排序。
+- 没有照片的年份不会出现。有两年以上时，大图两侧的箭头用来切换年份。
+- 同名覆盖即可替换照片，网页地址带版本号，不会一直显示缓存的旧图。
+
+`corepack pnpm photos` 可以在上传前把照片缩小到长边 1600 像素并去掉拍摄地点等信息，iPhone 的 HEIC 照片用 Safari 打开该页面。照片不会离开本机。
+
+如果某年要手动指定照片和说明，在 public/photos.json 的 `years` 里写 `"2021": [{ "src": "Photos/a.jpg", "day": "09.01", "place": "北京", "story": "秋天" }]`，这一年就不再读取存储桶。
+
+### 照片清单 Worker
+
+浏览器看不到 R2 里有哪些文件，所以由 Worker `xiaohei-photos`（`https://photos.xiao-hei.com/`）返回清单。它只列出上表中的文件，任何人都能访问这份清单。部署：
+
+```sh
+npx wrangler@4 deploy -c worker/wrangler.jsonc
+```
+
+Worker 读不到时，页面只查找 `Photos/home.jpg` 和各年的 `年份/annual.jpg`。更换域名时要同时改 public/photos.json 的 `api`、apps/index.html 里 CSP 的 `connect-src` 和 Worker 里的 `ORIGINS`。
+
+## 信件
+
+每封信是 content/letters 下的一个 .md 文件，推送后自动出现在信箱里，新的在前。
+
+```md
+---
+title: 第一封信
+date: 2025-12-26
+description: 显示在信箱列表里的一句话
+---
+正文。空一行分段，单个换行会保留。
+
+**加粗**、*斜体*、<u>下划线</u>、~~删除线~~、[链接](https://xiao-hei.com/)
+
+## 小标题
+
+- 列表
+- 列表
+
+> 引用
+
+---
+
+![图片说明](https://img.xiao-hei.com/0a1b2c3d4e5f6a7b.webp)
+```
+
+description 可以不写，不写时列表只显示标题和日期。标题只出现在列表里，打开信后只显示正文。正文里单独一行的 `---` 是分隔线；想原样显示 `*` 这类符号，在前面加 `\`。图片单独占一行，图片和链接只能使用 https 地址。格式错误时 `corepack pnpm test` 会报出文件名。
 
 ## GitHub Pages
 
-默认分支 `dev` 保存源码。推送到 `dev` 或向它提交 PR 时，GitHub Actions 只做测试和构建检查。检查使用仓库的两个同名 Actions 变量。`main` 保留旧版本，不参与发布。
+默认分支 `dev` 保存源码。推送到 `dev` 后，GitHub Actions 运行测试、构建和公开文件检查，通过后自动发布。向 `dev` 提交 PR 时只做检查，不发布。`main` 保留旧版本，不参与发布。
 
-正式发布时，在本地同步并提交 `dev`，确认已推送到 `origin/dev`。检查本机 `.env.local` 的两个 Supabase 公开配置和 `public/photos.json`。本地构建不会读取 GitHub Actions 变量，缺少两项配置时只有公开版和本机存档。
-
-```sh
-corepack pnpm run deploy
-```
-
-命令运行测试、构建和公开文件检查，将 `dist/` 内的文件和 `.nojekyll` 提交到独立的 `gh-pages` 分支。GitHub Pages 从 **Deploy from a branch → gh-pages → / (root)** 发布。无需合并源码或切换分支。发布不执行数据库迁移。请勿手动向发布分支添加文件，下次发布会用新构建的内容替换。
+仓库的 Settings → Pages → Build and deployment → Source 需要设为 **GitHub Actions**。

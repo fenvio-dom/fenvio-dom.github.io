@@ -5,10 +5,11 @@
   "exports": {
     "./date": "./src/date.ts",
     "./site": "./src/site.tsx",
-    "./cloud": "./src/cloud.ts"
+    "./images": "./src/images.ts",
+    "./letters": "./src/letters.ts",
+    "./rich": "./src/rich.tsx"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "@supabase/supabase-js": "^2.95.0"
+    "react": "^19.2.0"
   }
 }

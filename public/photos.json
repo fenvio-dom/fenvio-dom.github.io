@@ -1,12 +1,5 @@
 {
-  "baseUrl": "",
-  "years": {
-    "2020": [],
-    "2021": [],
-    "2022": [],
-    "2023": [],
-    "2024": [],
-    "2025": [],
-    "2026": []
-  }
+  "baseUrl": "https://img.xiao-hei.com",
+  "api": "https://photos.xiao-hei.com/",
+  "years": {}
 }

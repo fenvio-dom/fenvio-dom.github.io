@@ -1,0 +1,5 @@
+/* Full Chinese fonts, free under the SIL Open Font License. Each is split into
+   small files, so the browser downloads only the characters on the page. */
+@import 'lxgw-wenkai-webfont/lxgwwenkai-regular.css';
+@import 'lxgw-wenkai-webfont/lxgwwenkai-bold.css';
+@import '@fontsource/ma-shan-zheng/400.css';
